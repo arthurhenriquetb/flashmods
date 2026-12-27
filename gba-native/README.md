@@ -1,0 +1,6 @@
+# GBA Nativo
+Aplicativo Android independente para abrir ROMs .gba pelo gerenciador de arquivos ou seletor local. Sem WebView e sem permissão INTERNET. Núcleo mGBA libretro ARM de 32 e 64 bits incorporado no APK durante a compilação; sem downloads em execução. Sem ROM ou BIOS proprietária incluída.
+
+Controles inspirados nos controles do Fliperguntas: cruz direcional à esquerda, L, Select e Start; R, B e A à direita. Teclado: WASD/setas, K=A, L=B, U=L, O=R, H=Select, Enter=Start. Os saves internos são identificados pelo SHA-256 da ROM e guardados localmente. Interface Android nativa; renderização a 240x160 com nearest-neighbor e áudio PCM.
+
+Compilação: workflow Android na branch gba-native-apk. O processo baixa as bibliotecas nativas oficiais do buildbot Libretro e o cabeçalho libretro; não há dependências de rede durante o uso. Núcleo: https://github.com/libretro/mgba e https://github.com/mgba-emu/mgba (MPL 2.0); binários: https://buildbot.libretro.com/nightly/android/latest/ ; API: https://github.com/libretro/libretro-common . O núcleo é um componente separado; consulte as licenças dos respectivos projetos. Build debug assinado pelo Gradle para instalação e teste. Não é uma versão validada em hardware.
