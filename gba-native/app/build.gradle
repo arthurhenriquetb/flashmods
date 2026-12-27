@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'br.com.htba.gba'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'br.com.htba.gba.nativeplayer'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0-native'
+        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
+    }
+    packaging { jniLibs { useLegacyPackaging = true } }
+    buildTypes { debug { minifyEnabled false } }
+}
