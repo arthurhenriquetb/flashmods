@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashmods — Aplicar patch</title>
+<style>
+*{box-sizing:border-box}body{background:#121416;color:#eee;font:16px system-ui;margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}main{max-width:560px;width:100%;border:1px solid #363a40;padding:28px;border-radius:14px;background:#1d2024}h1{font-size:26px;margin:0 0 18px}p{line-height:1.5;color:#c1c4ca}label{display:block;margin:18px 0 6px;font-weight:600}input{width:100%;padding:12px;border:1px solid #555;border-radius:8px;color:inherit;background:#15171a}button{margin-top:22px;width:100%;padding:13px;border:0;border-radius:8px;background:#4aaea1;color:#102724;font:bold 16px system-ui;cursor:pointer}button:disabled{opacity:.5;cursor:wait}#status{min-height:46px;margin-bottom:0;white-space:pre-wrap}.ok{color:#8fe3c6}.err{color:#ffabab}
+</style><main><h1>Flashmods</h1><p>Selecione seu SWF original e o patch BPS. O resultado será salvo como um novo SWF descomprimido (FWS), com o conteúdo validado. Nenhum arquivo é enviado pela internet.</p>
+<label for="original">SWF original</label><input id="original" type="file" accept=".swf">
+<label for="patch">Patch BPS</label><input id="patch" type="file" accept=".bps">
+<button id="apply">Aplicar patch</button><p id="status" role="status" aria-live="polite"></p></main>
+<script>
+const manifest=[
+  {
+    "name": "Arcuz",
+    "patch": "Arcuz.bps",
+    "base_filename": "Arcuz - Behind the Dark (v1.1) (Unlocked).swf",
+    "base_sha256": "6750c20000cf8e94498db00feb9f0a79d788af5820064ac253ad2f112d283a7f",
+    "base_fws_sha256": "e6aeabe582dd503144942c613b8d86fdeac0e54232167197096b46f6867b7811",
+    "target_filename": "flash_arcuz.swf",
+    "target_sha256": "2d2ac9acf8b5345a87655c7f2c22cd020514e927d8f7b9238cb4231d67f02a67",
+    "target_fws_sha256": "20149118a18e8b1900ad4bc20263d5c391d75d7683386c8beef61f8ca7eec49d",
+    "zlib_level": 6,
+    "patch_sha256": "09e7eed272224b4f6afe4df22d99c131e0318404883616953071f8a8f904531c",
+    "patch_size": 9339
+  },
+  {
+    "name": "Siegius-Arena",
+    "patch": "Siegius-Arena.bps",
+    "base_filename": "siegius-arena-14047.swf",
+    "base_sha256": "9c4c0e5b9de59c62baf4833e25d5361360bf202a72a6c48f28c7e94646806d31",
+    "base_fws_sha256": "9c4c0e5b9de59c62baf4833e25d5361360bf202a72a6c48f28c7e94646806d31",
+    "target_filename": "flash_siegius-arena(2).swf",
+    "target_sha256": "88f7aeeeeebe3245cdee593dbdd4df817ff0bdb1f0859988af9fc417da3bf871",
+    "target_fws_sha256": "166c783c1eb6894cd950badc0589b5c0be8168b24c512402861ac4f02c771bc9",
+    "zlib_level": 9,
+    "patch_sha256": "3346fede3f0d0aa64cc486c5a257a27d74d856b949c270ff5e31bb542569aae0",
+    "patch_size": 776949
+  },
+  {
+    "name": "Siegius-No-Shadow",
+    "patch": "Siegius-No-Shadow.bps",
+    "base_filename": "siegius(2).swf",
+    "base_sha256": "d3bf7872cf1b52c3f39f20f239d6aaff08af0d03196e5d3214fae5bbcd3c19f8",
+    "base_fws_sha256": "07f5cf11baf1ee70c9ed02d8296238700b8e7a3f2638e478146bec70bc99b1d2",
+    "target_filename": "flash_siegius-no-shadow.swf",
+    "target_sha256": "560af1a51a5b3d98bd677c0381f06b17291622eede414948d01a8c89747ae3e4",
+    "target_fws_sha256": "cc45848f740f3144b1c844499747d28c7ce4c26b44f07ef02da59578441bcbfb",
+    "zlib_level": 9,
+    "patch_sha256": "a3b1bb0cfc38bb6cb2959c93ef76666f1052eee5e3538ae5087853786d947aae",
+    "patch_size": 5520
+  }
+]
+;
+const crcTable=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0});
+function crc(a){let n=0xffffffff;for(const b of a)n=(n>>>8)^crcTable[(n^b)&255];return (n^0xffffffff)>>>0}
+async function hash(a){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',a))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function normalize(a){
+  if(a.length<8) throw Error('SWF incompleto.');
+  const sig=String.fromCharCode(...a.subarray(0,3));let out=a;
+  if(sig==='CWS'){
+    const body=new Uint8Array(await new Response(new Blob([a.subarray(8)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+    out=new Uint8Array(body.length+8);out.set(a.subarray(0,8));out[0]=70;out.set(body,8);
+  }else if(sig!=='FWS') throw Error('Use um arquivo SWF FWS ou CWS.');
+  if(new DataView(out.buffer,out.byteOffset,out.byteLength).getUint32(4,true)!==out.length) throw Error('Comprimento SWF incorreto.');
+  return out;
+}
+function decode(s,p){
+  if(p.length<19||String.fromCharCode(...p.subarray(0,4))!=='BPS1')throw Error('BPS inválido.');
+  let i=4,end=p.length-12;const v=new DataView(p.buffer,p.byteOffset,p.byteLength);
+  if(crc(s)!==v.getUint32(end,true)||crc(p.subarray(0,p.length-4))!==v.getUint32(end+8,true))throw Error('CRC do original ou patch incorreto.');
+  function num(){let n=0,m=1;while(i<end){let b=p[i++];n+=(b&127)*m;if(b&128)return n;m*=128;n+=m;if(!Number.isSafeInteger(n)||m>2**49) break;}throw Error('Número BPS inválido.')}
+  let sn=num(),tn=num(),meta=num();if(sn!==s.length||tn>100000000||i+meta>end)throw Error('Comprimento BPS inválido.');
+  i+=meta;const t=new Uint8Array(tn);let j=0,sp=0,tp=0;
+  while(j<tn){const a=num(),n=Math.floor(a/4)+1,k=a%4;if(j+n>tn)throw Error('Ação BPS excedente.');
+    if(k===0){if(j+n>s.length)throw Error('Leitura fora da base.');t.set(s.subarray(j,j+n),j)}
+    else if(k===1){if(i+n>end)throw Error('Dados incompletos.');t.set(p.subarray(i,i+n),j);i+=n}
+    else if(k===2){const q=num();sp+=(q%2?-1:1)*Math.floor(q/2);if(sp<0||sp+n>s.length)throw Error('Cópia fora da base.');t.set(s.subarray(sp,sp+n),j);sp+=n}
+    else{const q=num();tp+=(q%2?-1:1)*Math.floor(q/2);for(let x=0;x<n;x++){if(tp<0||tp>=j+x)throw Error('Cópia fora da saída.');t[j+x]=t[tp++]}}
+    j+=n;
+  }
+  if(i!==end||crc(t)!==v.getUint32(end+4,true))throw Error('CRC final incorreto.');
+  return t;
+}
+async function apply(original,patch){
+  const s=await normalize(original),sh=await hash(s),ph=await hash(patch);
+  const m=manifest.find(x=>x.base_fws_sha256===sh&&x.patch_sha256===ph);
+  if(!m)throw Error('O original e o patch não correspondem a uma combinação compatível.');
+  const t=decode(s,patch);if(await hash(t)!==m.target_fws_sha256)throw Error('SHA-256 final incorreto.');
+  return {t,m};
+}
+if(typeof document!=='undefined')document.querySelector('#apply').addEventListener('click',async()=>{
+  const button=document.querySelector('#apply'),status=document.querySelector('#status'),o=document.querySelector('#original').files[0],p=document.querySelector('#patch').files[0];
+  status.className='';if(!o||!p){status.textContent='Selecione os dois arquivos.';return}
+  button.disabled=true;status.textContent='Validando e aplicando…';
+  try{
+    const {t,m}=await apply(new Uint8Array(await o.arrayBuffer()),new Uint8Array(await p.arrayBuffer()));
+    const url=URL.createObjectURL(new Blob([t],{type:'application/x-shockwave-flash'}));const a=document.createElement('a');a.href=url;a.download=m.target_filename.replace(/\.swf$/i,'-FWS.swf');a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    status.className='ok';status.textContent='Patch aplicado e SHA-256 conferido. O download foi iniciado.';
+  }catch(e){status.className='err';status.textContent=e.message}finally{button.disabled=false}
+});
+</script></html>
