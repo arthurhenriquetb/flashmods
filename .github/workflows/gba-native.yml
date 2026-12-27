@@ -1,0 +1,72 @@
+name: GBA Native APK
+on:
+  push:
+    branches: [main]
+    paths: ['gba-native/**', '.github/workflows/gba-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gba-native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Android SDK and NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMANAGER" ]]; then SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)"; fi
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0"
+          if [[ -d "${ANDROID_NDK_LATEST_HOME:-/nonexistent}/toolchains/llvm/prebuilt/linux-x86_64/bin" ]]; then
+            echo "NATIVE_NDK=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          else
+            "$SDKMANAGER" --install "ndk;26.3.11579264"
+            echo "NATIVE_NDK=$ANDROID_HOME/ndk/26.3.11579264" >> "$GITHUB_ENV"
+          fi
+      - name: Bundle native mGBA and compile JNI bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p native/include app/src/main/assets
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/libretro/libretro-common/master/include/libretro.h -o native/include/libretro.h
+          for ABI in armeabi-v7a arm64-v8a; do
+            DST="app/src/main/jniLibs/$ABI"
+            mkdir -p "$DST"
+            curl -fsSL --retry 3 "https://buildbot.libretro.com/nightly/android/latest/$ABI/mgba_libretro_android.so.zip" -o "/tmp/$ABI.zip"
+            unzip -p "/tmp/$ABI.zip" mgba_libretro_android.so > "$DST/libmgba_libretro.so"
+            test -s "$DST/libmgba_libretro.so"
+            if [[ "$ABI" == armeabi-v7a ]]; then TARGET=armv7a-linux-androideabi23; else TARGET=aarch64-linux-android23; fi
+            "$NATIVE_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/${TARGET}-clang++" -std=c++17 -O3 -shared -fPIC -static-libstdc++ -I native/include native/bridge.cpp -o "$DST/libgba_bridge.so" -ldl -ljnigraphics
+          done
+          cp README.md app/src/main/assets/NOTICE.txt
+      - name: Build APK
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Validate package
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" | grep -E 'lib/(armeabi-v7a|arm64-v8a)/lib(mgba_libretro|gba_bridge).so'
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$APK"
+          if "$ANDROID_HOME/build-tools/34.0.0/aapt" dump permissions "$APK" | grep -q android.permission.INTERNET; then exit 1; fi
+          cp "$APK" GBA-Nativo.apk
+      - name: Publish APK to private repository release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create gba-native-v1-$(date +%s) GBA-Nativo.apk --target "$GITHUB_SHA" --title 'GBA Nativo v1' --notes 'APK Android offline (ARM32/ARM64). Build experimental.'
