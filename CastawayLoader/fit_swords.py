@@ -6,7 +6,7 @@ from pathlib import Path
 import struct, zlib, sys, math
 
 # Character ID, pixel coordinates under the hand in the unmodified upload.
-grips = {4347:(11,10.5),4353:(10.5,8),4356:(11,9.5),4362:(11,9),4365:(11,8),4368:(15,10)}
+grips = {4347:(11,10.5),4353:(10.5,8),4356:(11,9.5),4362:(11,9),4365:(11,8),4368:(11,12)}
 def parse(path):
     b=Path(path).read_bytes()
     body=zlib.decompress(b[8:]) if b[:3]==b'CWS' else b[8:]
@@ -67,3 +67,4 @@ def build(stock,art,dest):
         print(i,reach,scale,tx,ty)
 if __name__=='__main__':
     build(parse(sys.argv[1]),parse(sys.argv[2]),Path(sys.argv[3]))
+

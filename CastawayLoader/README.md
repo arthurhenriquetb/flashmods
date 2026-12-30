@@ -18,12 +18,17 @@ Apply [CW2-Sword-Clarity.zip](CW2-Sword-Clarity.zip) after the sword fit update.
 
 [Native-size Ruffle comparison](CW2-Clarity-Comparison.png) shows the original fitted swords above and the sharper ones below.
 
+## Native Scimitar
+
+Apply [CW2-Scimitar.zip](CW2-Scimitar.zip) last, after any older sword or smoothing packages. Extract into CastawayLoader and allow replacements. The 108×25 Scimitar uses the original grip and reach at 1:1 scale. Its inventory copy has independent smoothing and rotation.
+
 ## Editing the mod
 
 [Cellan's Mod](Loader/Mods/Cellan%27s%20Mod) contains 33 editable AS3 files, 26 PNGs, 22 shape definitions and 14 sprite definitions. Edit files directly and relaunch. No CMOD, BPS or game archive is included. The scripts were recovered from the compiled mod and adapted to the Steam build. See the [loader guide](Loader/README.txt) for the file layout.
 
-The six swords use the original uploaded PNGs. The placement tool measures each stock sword's reach from the hand to the blade tip. It uses a grip point on the replacement art to calculate one uniform scale and offset in the weapon clip. The player animation keeps control of rotation and perspective. The Scimitar uses its original unextended shape. Inventory icons have independent placements.
+The six swords use the original uploaded PNGs. The placement tool measures each stock sword's reach from the hand to the blade tip. It uses a grip point on the replacement art to calculate one uniform scale and offset in the weapon clip. The player animation keeps control of rotation and perspective. The updated Scimitar uses the stock shape bounds. Inventory icons have independent placements.
 
 [Placement tool](fit_swords.py) · [Sample animation frames](Sword-Preview.png)
 
 The preview shows Dartanian, Militia, Piercer, Regal, Scholar and Scimitar in order. The loader build and exported frames were checked. Live Windows gameplay is untested.
+
