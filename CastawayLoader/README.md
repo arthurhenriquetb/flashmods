@@ -1,0 +1,19 @@
+# Castaway Mod Loader 0.4 · Cellan's Mod
+
+[Download the Windows x64 package](https://raw.githubusercontent.com/arthurhenriquetb/flashmods/main/CastawayLoader/CastawayLoader-v0.4-Setup.zip) · [Browse the editable ActionScript](Loader/Mods/Cellan%27s%20Mod/castaway2-standard/scripts) · [Mod files only](Cellans-Mod-v0.4.zip)
+
+1. Extract the **CastawayLoader** folder next to **Castaway Collection.exe**. Use a clean install of Castaway Collection 1.30.0.
+2. Run **Prepare Tools.cmd** once. The setup package downloads JPEXS 26.6.0 and Temurin 21 from their official GitHub releases and verifies their SHA-256 hashes. The fully extracted portable edition skips this step.
+3. Back up your saves, close the game, keep Steam open and run **Loader.exe**. Choose Castaway 2 with keyboard and mouse. The initial compile can take several minutes.
+
+The example is enabled in the standard movie. Controller and Workshop movies keep their original behavior. The loader supports all three games. Move the mod out of Mods to disable it or launch through Steam to play the original. Game saves can be shared.
+
+## Editing the mod
+
+[Cellan's Mod](Loader/Mods/Cellan%27s%20Mod) contains 33 editable AS3 files, 26 PNGs, 17 shape definitions and 8 sprite definitions. Edit files directly and relaunch. No CMOD, BPS or game archive is included. The scripts were recovered from the compiled mod and adapted to the Steam build. See the [loader guide](Loader/README.txt) for the file layout.
+
+The preview shows Scholar, Regal and Scimitar, top to bottom. The equipped sprites now sit closer to the guard. Inventory placements are unchanged.
+
+![Scholar, Regal and Scimitar](Sword-Preview.png)
+
+Verified by rebuilding the SWF and checking the compiled scripts and sprite positions. Windows gameplay and the animated grip still need playtesting.

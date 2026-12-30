@@ -1,0 +1,6 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+if not exist "Tools" mkdir Tools
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; foreach($item in @('JPEXS','Java')) { $zip='Tools/'+$item+'.zip'; if($item -eq 'Java') { $sha='e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1'; $url='https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip' } else { $sha='91ca988d223ba111e0c73b70b2c4929e1d042083cae9c5be13bf605c5f5c2615'; $url='https://github.com/jindrapetrik/jpexs-decompiler/releases/download/version26.6.0/ffdec_26.6.0.zip' }; if(!(Test-Path -LiteralPath $zip)){ Write-Host Downloading $item; Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip }; if((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $sha){throw ('Incorrect SHA-256 for '+$zip)}; Write-Host Extracting $item; if($item -eq 'Java'){if(!(Test-Path 'Tools/Java/bin/java.exe')){ Expand-Archive -LiteralPath $zip -DestinationPath Tools -Force; Rename-Item -LiteralPath 'Tools/jdk-21.0.13.1+2-jre' -NewName Java }}else{ Expand-Archive -LiteralPath $zip -DestinationPath Tools/JPEXS -Force } }; Write-Host 'Ready. Open Loader.exe.'"
+pause
