@@ -16,7 +16,7 @@ bodies. Inventory icons use their own transforms and share the equipped artwork.
 Equipped sprite       Bitmap     Sprite    Offset change (pixels)
 Scholar               4363       4365      x -4   y +1
 Regal                 4360       4362      x -1   y +1
-Scimitar              4366       4368      x -3   y -1
+Scimitar              4366       4368      x -4   y -1
 
 Move this whole folder out of Mods to disable it. Do not combine it
 with the older CW2-Resprites package. Back up your saves before testing.
