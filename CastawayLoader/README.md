@@ -14,10 +14,10 @@ The example is enabled in the standard movie. Controller and Workshop movies kee
 
 ## Editing the mod
 
-[Cellan's Mod](Loader/Mods/Cellan%27s%20Mod) contains 33 editable AS3 files, 26 PNGs, 17 shape definitions and 11 sprite definitions. Edit files directly and relaunch. No CMOD, BPS or game archive is included. The scripts were recovered from the compiled mod and adapted to the Steam build. See the [loader guide](Loader/README.txt) for the file layout.
+[Cellan's Mod](Loader/Mods/Cellan%27s%20Mod) contains 33 editable AS3 files, 26 PNGs, 17 shape definitions and 14 sprite definitions. Edit files directly and relaunch. No CMOD, BPS or game archive is included. The scripts were recovered from the compiled mod and adapted to the Steam build. See the [loader guide](Loader/README.txt) for the file layout.
 
-The preview shows Scholar, Regal and Scimitar, top to bottom. The equipped sprites now sit closer to the guard. All three use the December 26 PNGs at 1:1 scale. The Scimitar shape extends the straight section of the blade by 25 pixels while preserving the original PNG and grip. Inventory icons reference the equipped artwork with separate transforms.
+The six swords use the original uploaded PNGs. The placement tool measures each stock sword's reach from the hand to the blade tip. It uses a grip point on the replacement art to calculate one uniform scale and offset in the weapon clip. The player animation keeps control of rotation and perspective. The Scimitar uses its original unextended shape. Inventory icons have independent placements.
 
-![Scholar, Regal and Scimitar](Sword-Preview.png)
+[Placement tool](fit_swords.py) · [Sample animation frames](Sword-Preview.png)
 
-Verified by rebuilding the SWF and checking the compiled scripts and sprite positions. Windows gameplay and the animated grip still need playtesting.
+The preview shows Dartanian, Militia, Piercer, Regal, Scholar and Scimitar in order. The loader build and exported frames were checked. Live Windows gameplay is untested.

@@ -10,13 +10,7 @@ The source was recovered from castaway2-mod-complete.swf and adapted
 to the newer Steam scripts. The equipment rendering and keyboard
 navigation routines required manual repairs after decompilation.
 The artwork comes from the December 26 CW2 Resprites build.
-Images are separate PNGs. Shapes and sprite placements are raw SWF tag
-bodies. Inventory icons use their own transforms and share the equipped artwork.
-
-Equipped sprite       Bitmap     Sprite    Offset change (pixels)
-Scholar               4363       4365      x -4   y +1
-Regal                 4360       4362      x -1   y +1
-Scimitar              4366       4368      x -4   y -1
+Sword placements are independent of inventory icon placements. Each equipped sword uses its own grip point and a uniform scale calculated from the original blade reach. The PNG files remain unchanged.
 
 Move this whole folder out of Mods to disable it. Do not combine it
 with the older CW2-Resprites package. Back up your saves before testing.
