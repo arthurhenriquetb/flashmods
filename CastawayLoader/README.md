@@ -8,11 +8,15 @@
 
 The example is enabled in the standard movie. Controller and Workshop movies keep their original behavior. The loader supports all three games. Move the mod out of Mods to disable it or launch through Steam to play the original. Game saves can be shared.
 
+## Sword update
+
+[Download the latest sword update](Cellans-Sword-Update.zip). Extract the Mods folder into CastawayLoader and allow replacements. Apply this after installing the original 0.4 ZIP or the first sword update. The editable files below already include this fix.
+
 ## Editing the mod
 
-[Cellan's Mod](Loader/Mods/Cellan%27s%20Mod) contains 33 editable AS3 files, 26 PNGs, 17 shape definitions and 8 sprite definitions. Edit files directly and relaunch. No CMOD, BPS or game archive is included. The scripts were recovered from the compiled mod and adapted to the Steam build. See the [loader guide](Loader/README.txt) for the file layout.
+[Cellan's Mod](Loader/Mods/Cellan%27s%20Mod) contains 33 editable AS3 files, 26 PNGs, 17 shape definitions and 11 sprite definitions. Edit files directly and relaunch. No CMOD, BPS or game archive is included. The scripts were recovered from the compiled mod and adapted to the Steam build. See the [loader guide](Loader/README.txt) for the file layout.
 
-The preview shows Scholar, Regal and Scimitar, top to bottom. The equipped sprites now sit closer to the guard. Inventory placements are unchanged.
+The preview shows Scholar, Regal and Scimitar, top to bottom. The equipped sprites now sit closer to the guard. All three swords use their native size. Inventory icons reference the equipped artwork with separate transforms.
 
 ![Scholar, Regal and Scimitar](Sword-Preview.png)
 
