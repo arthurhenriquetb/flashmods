@@ -12,11 +12,9 @@ The example is enabled in the standard movie. Controller and Workshop movies kee
 
 [Download the latest sword update](Cellans-Sword-Update.zip). Extract the Mods folder into CastawayLoader and allow replacements. Apply this after installing the original 0.4 ZIP or either previous sword update. The editable files below already include this fix.
 
-## Sword clarity
+## Vanilla sword smoothing
 
-Apply [CW2-Sword-Clarity.zip](CW2-Sword-Clarity.zip) after the sword fit update. Extract into CastawayLoader and replace files. This disables bitmap smoothing for the six equipped swords. Angled edges show more visible pixels. [Restore smoothing](CW2-Restore-Smoothing.zip) to keep the same fit with softer edges.
-
-[Native-size Ruffle comparison](CW2-Clarity-Comparison.png) shows the original fitted swords above and the sharper ones below.
+[CW2-Vanilla-Smoothing.zip](CW2-Vanilla-Smoothing.zip) restores the original Flash bitmap filtering for all six equipped swords. Apply it after any older sword packages. It preserves the 108×25 Scimitar, the other sword artwork and the grip positions. The old Clarity and Restore Smoothing archives predate this Scimitar and can overwrite its bounds.
 
 ## Native Scimitar
 
